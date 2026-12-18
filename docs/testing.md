@@ -5,7 +5,7 @@ Run everything from `app/`. A change is done only when `npm run typecheck`, `npm
 | Command | What it checks | Time | Costs money |
 |---|---|---|---|
 | `npm run typecheck` | Main and renderer, strict | seconds | no |
-| `npm test` | All unit and engine tests (`tests/**/*.test.ts`, about 420 tests) with scripted fake agents | about 40 s | no |
+| `npm test` | All unit and engine tests (`tests/**/*.test.ts`, about 423 tests) with scripted fake agents | about 40 s | no |
 | `npx vitest run tests/ask.test.ts` | One file while you work | seconds | no |
 | `npm run test:e2e` | Builds, then drives the real Electron app with Playwright and fake agents through the whole SPEC section 3 flow. Ends with `E2E PASSED` and prints a folder of screenshots | a few minutes | no |
 | `npm run test:real` | Real Claude Code and Codex on the machine (question, redo, permission, code, review verdict, loop-back, PR step) | about 1 minute | a few cents |

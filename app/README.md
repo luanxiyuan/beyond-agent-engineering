@@ -7,12 +7,12 @@
 A desktop app that runs a repeatable delivery process against one or more local git repos (for example
 a client and its server). You define the
 process once as a list of steps. Each step is one run of a local coding agent (Claude Code,
-Codex, Copilot CLI, Gemini CLI or OpenCode), optionally using a skill. For each ticket you create a task and
+Codex, Copilot CLI, Gemini CLI, OpenCode or DeepSeek Harness), optionally using a skill. For each ticket you create a task and
 the app runs the steps in order. Each step either pauses for your review (approve, edit, or redo with
 feedback) or continues on its own.
 
 It does not call any model API itself and needs no account. It drives the agent CLIs you already
-have installed and signed in.
+have installed and configured.
 
 Requirements and design: [../docs/requirement-desc.md](../docs/requirement-desc.md), [../docs/SPEC.md](../docs/SPEC.md),
 [../docs/architecture.md](../docs/architecture.md). For the history and how to continue development, start at [../AGENTS.md](../AGENTS.md).
@@ -36,7 +36,9 @@ npm run dev
 ```
 
 You need Node 20.19 or newer, git, and at least one agent CLI that works in a terminal
-(`claude`, `codex`, `copilot`, `gemini` or `opencode`).
+(`claude`, `codex`, `copilot`, `gemini`, `opencode` or `dsh`).
+
+DeepSeek Harness runs through its ACP profile (`dsh --profile acp`). Install the [DeepSeek Harness CLI](https://github.com/deepseek-ai/deepseek-harness#run), make sure `dsh` is on your PATH, and configure a provider and model in its ACP profile. AgentLanes uses that profile's model; workflow and step model fields do not apply. DSH cannot surface questions in AgentLanes yet.
 
 On Windows use `..\restart.ps1` in PowerShell instead (`..\restart.ps1 dev`, `..\restart.ps1 stop`, `-NoBuild`, `-Clean`; logs in `app\.logs\client.log`), or install the app (see "Build and package"). See "Windows" below for what the app needs there.
 
@@ -151,9 +153,10 @@ npm run test:e2e       # drives the packaged-style app with fake agents
 |---------|------------|
 | "Claude Code is not signed in" (or Codex, and so on) | Open a terminal, run the agent once and sign in, then retry the step. |
 | An agent shows as not installed (see the Agents entry at the bottom left) | Check that the command works in a terminal. The app reads your login shell's PATH when it starts (on Windows, the PATH of the user), so restart the app after installing. |
+| DeepSeek Harness is not detected or cannot start | Check `dsh --version` and `dsh --profile acp --help` in a terminal, then restart AgentLanes. Configure a working provider and model in the DSH ACP profile. |
 | Windows: a command check fails with "'test' is not recognized" or similar | The check ran in `cmd.exe` because Git for Windows was not found. Install it, then restart the app. |
 | "The repo is in the middle of a merge or rebase" | Finish or abort the git operation, then retry the step. |
 | A step says no output | Open the attempt's `agent.log`. Make the prompt or skill clearer about the result you expect. |
-| Codex, Copilot, Gemini or OpenCode steps never ask questions | Those agents cannot surface questions in the app yet. They proceed on stated assumptions and list them in the output. |
+| Codex, Copilot, Gemini, OpenCode or DeepSeek Harness steps never ask questions | Those agents cannot surface questions in the app yet. They proceed on stated assumptions and list them in the output. |
 | Steps with "edit and run" permission on Codex run without a sandbox | This is intentional, so that commands such as `git push` can reach the network. Use `edit` if you do not need that. |
 | The app was closed during a run | Open the task. It shows as interrupted. Press Resume. |

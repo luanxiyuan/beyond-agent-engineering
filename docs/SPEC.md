@@ -5,7 +5,7 @@ Sources: [requirement-desc.md](requirement-desc.md) (what and why), [architectur
 
 ## 1. Product summary
 
-A desktop app for one person (the developer) that runs a repeatable delivery process against one or more local repos (for example a client and its server). The user defines the process once as a list of steps. Each step is one run of a local coding agent (Claude Code, Codex, Copilot CLI, Gemini CLI or OpenCode), optionally using a skill. The user creates a task per ticket, and the app runs the steps in order. Each step either pauses for the user's review or continues on its own.
+A desktop app for one person (the developer) that runs a repeatable delivery process against one or more local repos (for example a client and its server). The user defines the process once as a list of steps. Each step is one run of a local coding agent (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode or DeepSeek Harness), optionally using a skill. The user creates a task per ticket, and the app runs the steps in order. Each step either pauses for the user's review or continues on its own.
 
 The app is a local client. It does not call any model API itself and needs no account.
 
@@ -21,7 +21,7 @@ The app is a local client. It does not call any model API itself and needs no ac
 7. Loop-back with a maximum, and objective checks
 8. Clear error reporting
 9. Workflow export and import
-10. Agent support: Claude Code, Codex, and Copilot CLI / Gemini CLI / OpenCode through ACP
+10. Agent support: Claude Code, Codex, and Copilot CLI / Gemini CLI / OpenCode / DeepSeek Harness through ACP
 11. Persistence, restart and recovery
 12. First-run detection of installed agents
 
@@ -167,11 +167,12 @@ A workflow is the list of steps plus the local setup it runs with: its repos, ou
 - **F9.6** Export followed by import on a clean workflow produces identical steps.
 
 ### F10. Agents
-- **F10.1** Claude Code, Codex and ACP agents (Copilot CLI, Gemini CLI, OpenCode) are each available through their own adapter, with the same behaviour in the UI.
+- **F10.1** Claude Code and Codex are available through their adapters; ACP agents (Copilot CLI, Gemini CLI, OpenCode and DeepSeek Harness) are available through the generic ACP adapter, with the same behaviour in the UI.
 - **F10.2** A node can use a different agent from the workflow default, so a review step can run on another agent.
 - **F10.3** The skill is passed to every agent by path in the prompt, so skill binding works the same for all agents.
 - **F10.4** The app never stores model credentials. It relies on each CLI's own login.
 - **F10.5** A fake agent, used only in tests, can script every event type, so the engine can be tested without any real agent.
+- **F10.6** DeepSeek Harness (`dsh`) is available through the generic ACP adapter, launched with `dsh --profile acp`. It uses the model configured in the DSH ACP profile, not a workflow or step model, resumes sessions through ACP `session/resume`, and does not offer in-app agent questions.
 
 ### F11. Persistence and recovery
 - **F11.1** Every state change is stored before it takes effect. After a crash or force-quit, the task shows what it was doing.
@@ -203,7 +204,7 @@ A workflow is the list of steps plus the local setup it runs with: its repos, ou
 | Shell | Electron, TypeScript (strict). |
 | UI | React with a custom vertical node canvas (the flow is linear with loop-backs, so no graph library is needed). |
 | Engine | A separate package with no UI imports. It runs headless and is the unit-tested core. |
-| Agent adapters | One interface, three implementations: Claude (Agent SDK), Codex (`codex exec --json`), generic ACP (a small built-in JSON-RPC client) for Copilot, Gemini and OpenCode. OpenCode always uses the model in its own configuration; the model setting of a step or workflow is not passed to it. |
+| Agent adapters | One interface, three implementations: Claude (Agent SDK), Codex (`codex exec --json`), generic ACP (a small built-in JSON-RPC client) for Copilot, Gemini, OpenCode and DeepSeek Harness. OpenCode and DeepSeek Harness use the model in their own configuration; the model setting of a step or workflow is not passed to them. |
 | Run state | `run.json` (written atomically) plus an append-only `events.jsonl` per task. No database, so there is no native module to rebuild for Electron. |
 | Definitions and artifacts | Plain files: YAML, Markdown, JSON. |
 | Tests | Vitest for engine and adapters, with the fake agent. Playwright for UI flows. |

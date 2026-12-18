@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AgentEvent } from '@shared/types'
-import { AcpAdapter, OPENCODE_CONFIG, canAuthSilently } from '@engine/agents/acp'
+import { AcpAdapter, DSH_CONFIG, OPENCODE_CONFIG, canAuthSilently } from '@engine/agents/acp'
+import { classifyAgentFailure } from '@engine/errors'
 import { agentUsesModel } from '@shared/types'
 import type { AgentRunOptions } from '@engine/agents/types'
 
@@ -39,6 +40,21 @@ describe('generic ACP adapter (against a mock agent)', () => {
     expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['session', 'reasoning', 'tool_call', 'tool_result', 'file_written', 'text']))
     expect(asked).toEqual([]) // edit_and_run allows commands without asking
     expect(readFileSync(join(attempt, 'output.md'), 'utf8')).toContain('execute allowed: true')
+  })
+
+  it('resumes a saved session through ACP session/resume when the agent advertises it', async () => {
+    process.env.MOCK_SUPPORTS_RESUME = '1'
+    try {
+      const { opts, events } = setup('edit_and_run', true)
+      const res = await new AcpAdapter({ id: 'dsh', command: process.execPath, args: () => [mock] }).run({
+        ...opts,
+        resumeSessionId: 'saved-session'
+      })
+      expect(res).toMatchObject({ ok: true, sessionId: 'saved-session' })
+      expect(events).toContainEqual({ type: 'session', id: 'saved-session' })
+    } finally {
+      delete process.env.MOCK_SUPPORTS_RESUME
+    }
   })
 
   it('asks the user for a command beyond the node permissions, and honours deny', async () => {
@@ -115,5 +131,22 @@ describe('OpenCode configuration', () => {
   it('does not take a model from the step or workflow', () => {
     expect(agentUsesModel('opencode')).toBe(false)
     expect(agentUsesModel('claude')).toBe(true)
+  })
+})
+
+describe('DeepSeek Harness configuration', () => {
+  it('starts the ACP profile and uses the model configured in DeepSeek Harness', () => {
+    expect(DSH_CONFIG.command).toBe('dsh')
+    expect(DSH_CONFIG.args({} as AgentRunOptions)).toEqual(['--profile', 'acp'])
+    expect(agentUsesModel('dsh')).toBe(false)
+    expect(new AcpAdapter(DSH_CONFIG).questionsSupported).toBe(false)
+  })
+
+  it('reports model failures against the DSH profile instead of a stale workflow model', () => {
+    expect(classifyAgentFailure('dsh', 'stale-workflow-model', 'model is not available')).toMatchObject({
+      title: 'The model is not available',
+      reason: 'DeepSeek Harness could not use the model from its own configuration.',
+      fix: expect.stringContaining('ACP profile')
+    })
   })
 })

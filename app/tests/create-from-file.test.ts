@@ -14,7 +14,7 @@ beforeEach(async () => {
 })
 
 const agents = (installed: string[]): (() => Promise<AgentInfo[]>) => async () =>
-  (['claude', 'codex', 'copilot', 'gemini', 'opencode'] as const).map((id) => ({ id, label: id, installed: installed.includes(id), questionsSupported: false }))
+  (['claude', 'codex', 'copilot', 'gemini', 'opencode', 'dsh'] as const).map((id) => ({ id, label: id, installed: installed.includes(id), questionsSupported: false }))
 
 const addSkill = (repo: string, rel: string) => {
   mkdirSync(join(repo, rel), { recursive: true })

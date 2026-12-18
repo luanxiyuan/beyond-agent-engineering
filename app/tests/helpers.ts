@@ -68,7 +68,7 @@ export async function makeEnv(): Promise<Env> {
   const repo = makeRepo(root)
   const store = new Store(join(root, 'data'))
   const agents = Object.fromEntries(
-    (['claude', 'codex', 'copilot', 'gemini', 'opencode'] as AgentId[]).map((id) => [id, new FakeAgent(id, (o) => void writeOut(o))])
+    (['claude', 'codex', 'copilot', 'gemini', 'opencode', 'dsh'] as AgentId[]).map((id) => [id, new FakeAgent(id, (o) => void writeOut(o), id === 'claude')])
   ) as Record<AgentId, FakeAgent>
   const events: RunEvent[] = []
   const updates: RunState[] = []

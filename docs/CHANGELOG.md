@@ -72,6 +72,10 @@ The day the project started. Order of events:
 - SPEC ids that were used twice were renumbered (F1.14, F2.11, F2.12).
 - **Archive**: this documentation set, `AGENTS.md` and the project skills in `.claude/skills/`.
 
+## 2026-12-19: DeepSeek Harness
+
+- **"pls check this project, make it support a new agent dsh cli (deepseek cli)"** Built: DeepSeek Harness (`dsh`) in the agent selectors through its official ACP profile (`dsh --profile acp`). It uses the model configured in DSH, surfaces permission requests through the app and resumes with ACP `session/resume`; in-app questions are unsupported. SPEC F10.6.
+
 ---
 
 ## Questions that were answered without changing code

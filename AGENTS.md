@@ -1,6 +1,6 @@
 # Agent instructions: AgentLanes
 
-AgentLanes is a local desktop app (Electron 41, electron-vite, React 19, strict TypeScript) that runs a user-defined, linear workflow of steps through local coding agents (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode) against one or more git repos. Each step is one agent run with an optional skill; each step either pauses for review or continues. It never calls a model API; it drives the agent CLIs the user already has. Tagline: "Put your daily work in lanes. Let AI run it."
+AgentLanes is a local desktop app (Electron 41, electron-vite, React 19, strict TypeScript) that runs a user-defined, linear workflow of steps through local coding agents (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode, DeepSeek Harness) against one or more git repos. Each step is one agent run with an optional skill; each step either pauses for review or continues. It never calls a model API; it drives the agent CLIs the user already has. Tagline: "Put your daily work in lanes. Let AI run it."
 
 The owner (a single developer) works alone on it, writes **Chinese and English mixed**, and reads your replies in the language they wrote (usually Chinese). Code, comments, docs and UI text are **English**. You should be able to continue development from this repo without asking for background; if something below is wrong or missing, fix this file as part of your work.
 
@@ -27,7 +27,7 @@ npm install
 npm run dev                # Electron with hot reload
 npm run dev:web            # the UI alone in a browser, with the mock Api (fast for layout work)
 npm run typecheck          # strict, main + renderer
-npm test                   # ~420 unit/engine tests with fake agents, ~40 s
+npm test                   # ~423 unit/engine tests with fake agents, ~40 s
 npm run test:e2e           # builds, then drives the real Electron app (fake agents); ends "E2E PASSED"
 npm run test:real          # real Claude/Codex, costs a few cents; only when an adapter changes
 npm run package:dir        # just the .app folder, for trying a build
@@ -71,6 +71,6 @@ docs/             the documents above      .claude/skills/   project skills
 - **Do not commit secrets.** An agent's `agent.log` can contain whatever the agent printed (a token in a git remote URL has shown up in one). Do not copy logs into the repo or the docs.
 - **SPEC ids are stable.** The SPEC once had duplicate ids; they were renumbered on 2026-12-17 (F1.14, F2.11, F2.12). Check the next free number with `grep -o "F[0-9]*\.[0-9]*" docs/SPEC.md | sort -u` before adding one.
 
-## State of the project (2026-12-17)
+## State of the project (2026-12-19)
 
-MVP and everything in the CHANGELOG are built; 420 unit tests and the e2e pass on macOS. The folder is **not a git repository** and has no version history; `package.json` is 0.1.0. Not done: a run on a real Windows PC, real-service checks of Copilot/Gemini/OpenCode, signing/notarising, an app icon, Linux packaging. The list is in [docs/engineering-method.md](docs/engineering-method.md) "Known gaps".
+MVP and everything in the CHANGELOG are built; 423 unit tests and the e2e pass on macOS. DeepSeek Harness is supported through its ACP profile; a real DSH model run has not been tested. The folder is **not a git repository** and has no version history; `package.json` is 0.1.0. Not done: a run on a real Windows PC, real-service checks of Copilot/Gemini/OpenCode/DeepSeek Harness, signing/notarising, an app icon, Linux packaging. The list is in [docs/engineering-method.md](docs/engineering-method.md) "Known gaps".

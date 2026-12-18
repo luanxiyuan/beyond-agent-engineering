@@ -38,7 +38,7 @@ This is what was done for each of the ~40 requests since (see [CHANGELOG.md](CHA
 ## Known gaps and open items
 
 - **Windows has never been run on a real PC.** Start with the checklist in [architecture.md](architecture.md) section 16, then `npm run test:e2e` on Windows (the e2e has not been run there; expect small path and quoting problems).
-- Copilot CLI and Gemini CLI were never run against the real services; OpenCode was never run end to end.
+- Copilot CLI, Gemini CLI and OpenCode were never run end to end; DeepSeek Harness was checked for CLI availability and ACP help, but not run against a model.
 - The quality of Ask answers and the language fix were not checked with a real Claude; real VS Code opening of a multi-root workspace was not checked.
 - No git history, no release versions, no CI, no signing or notarisation, no auto-update, no app icon (the Electron default is used).
-- Codex, Copilot, Gemini and OpenCode cannot surface clarifying questions (they proceed on stated assumptions).
+- Codex, Copilot, Gemini, OpenCode and DeepSeek Harness cannot surface clarifying questions (they proceed on stated assumptions).

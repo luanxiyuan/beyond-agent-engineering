@@ -43,6 +43,12 @@ export const GEMINI_CONFIG: AcpConfig = {
   ]
 }
 
+export const DSH_CONFIG: AcpConfig = {
+  id: 'dsh',
+  command: 'dsh',
+  args: () => ['--profile', 'acp']
+}
+
 /**
  * OpenCode. `opencode acp` has no model option: the model is the one in the user's own OpenCode configuration. The folder the
  * agent works in is the one given to session/new, and other repos are named in the prompt (OpenCode has no --add-dir; when it
@@ -309,6 +315,9 @@ export class AcpAdapter implements AgentAdapter {
       let created: Json
       if (o.resumeSessionId && init?.agentCapabilities?.loadSession) {
         await peer.request('session/load', { sessionId: o.resumeSessionId, cwd: o.cwd, mcpServers: [] })
+        created = { sessionId: o.resumeSessionId }
+      } else if (o.resumeSessionId && init?.agentCapabilities?.sessionCapabilities?.resume) {
+        await peer.request('session/resume', { sessionId: o.resumeSessionId, cwd: o.cwd, mcpServers: [] })
         created = { sessionId: o.resumeSessionId }
       } else {
         const newSession = () => peer.request('session/new', { cwd: o.cwd, mcpServers: [] })

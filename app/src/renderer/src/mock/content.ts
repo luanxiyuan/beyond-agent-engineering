@@ -83,7 +83,8 @@ export const SEED_AGENTS: AgentInfo[] = [
     problem: 'Installed but not signed in.',
     fix: 'Run "gemini" once in a terminal and sign in, then refresh.'
   },
-  { id: 'opencode', label: 'OpenCode', installed: true, version: '1.18.27', path: '/usr/local/bin/opencode', questionsSupported: false }
+  { id: 'opencode', label: 'OpenCode', installed: true, version: '1.18.27', path: '/usr/local/bin/opencode', questionsSupported: false },
+  { id: 'dsh', label: 'DeepSeek Harness', installed: false, questionsSupported: false, problem: 'Not installed.', fix: 'Install the DeepSeek Harness CLI, then restart this app.' }
 ]
 
 // ------------------------------------------------------------------ scripted agent behaviour

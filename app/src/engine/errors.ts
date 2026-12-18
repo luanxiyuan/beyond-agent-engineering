@@ -1,5 +1,5 @@
 // Builders for human-readable errors: what happened, the likely reason, and what to do.
-import { AGENT_LABELS, type AgentId, type UserError } from '@shared/types'
+import { AGENT_LABELS, agentUsesModel, type AgentId, type UserError } from '@shared/types'
 
 export const err = (title: string, reason: string, fix: string, extra: Partial<UserError> = {}): UserError => ({
   title,
@@ -22,7 +22,8 @@ export const agentNotLoggedIn = (agent: AgentId, detail?: string): UserError => 
     codex: 'Open a terminal and run `codex login`.',
     copilot: 'Open a terminal, run `copilot`, and sign in with /login.',
     gemini: 'Open a terminal, run `gemini`, and choose a sign-in method.',
-    opencode: 'Open a terminal and run `opencode auth login`.'
+    opencode: 'Open a terminal and run `opencode auth login`.',
+    dsh: 'Set up a working provider and model in DeepSeek Harness, and make sure its ACP profile is available with `dsh --profile acp`.'
   }
   return err(
     `${AGENT_LABELS[agent]} is not signed in`,
@@ -32,13 +33,20 @@ export const agentNotLoggedIn = (agent: AgentId, detail?: string): UserError => 
   )
 }
 
-export const modelUnavailable = (agent: AgentId, model: string | undefined, detail?: string): UserError =>
-  err(
-    `The model ${model ? `"${model}" ` : ''}is not available`,
-    `${AGENT_LABELS[agent]} could not use the selected model.`,
-    'Choose another model for this step (or the project default), or clear the model field to use the agent default.',
+export const modelUnavailable = (agent: AgentId, model: string | undefined, detail?: string): UserError => {
+  const usesWorkflowModel = agentUsesModel(agent)
+  const fix = usesWorkflowModel
+    ? 'Choose another model for this step (or the project default), or clear the model field to use the agent default.'
+    : agent === 'dsh'
+      ? 'Choose a working provider and model in the DeepSeek Harness ACP profile, then retry.'
+      : `Choose a working model in ${AGENT_LABELS[agent]}'s own configuration, then retry.`
+  return err(
+    `The model ${usesWorkflowModel && model ? `"${model}" ` : ''}is not available`,
+    `${AGENT_LABELS[agent]} could not use the ${usesWorkflowModel ? 'selected model' : 'model from its own configuration'}.`,
+    fix,
     { action: { label: 'Edit workflow', kind: 'edit_workflow' }, detail }
   )
+}
 
 export const repoMissing = (path: string): UserError =>
   err(

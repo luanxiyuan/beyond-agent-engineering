@@ -73,7 +73,7 @@ Task folder `<output folder>/<task name>/`: `task.json`, `input/`, `steps/NN-<st
 
 **Add a setting to a step (`NodeDef`).** `shared/types.ts` (type), `shared/workflow.ts` (validation), `renderer/src/lib/workflowEdit.ts` (normalise on save; the unit test `tests/ui/workflowEdit.test.ts` shows what is dropped), `NodeSettings.tsx` (form field; keep it short, explanation in a `HelpTip`), `engine/runner.ts` or `prompt.ts` (use it), `flowfile.ts` if it must survive export and import, `mockApi.ts`, SPEC F2.2.
 
-**Add an agent that speaks ACP.** One `AcpConfig` in `agents/acp.ts` (command, args, model option if any, environment), register in `agents/index.ts`, add the id to `AGENT_IDS` and `AGENT_LABELS` in `shared/types.ts`, `agents/fake.ts` and `tests/helpers.ts` (the list of fake agents), `tests/acp.test.ts`, README and SPEC F10.1. Check that the agent declares `loadSession` before relying on resume.
+**Add an agent that speaks ACP.** One `AcpConfig` in `agents/acp.ts` (command, args, model option if any, environment), register in `agents/index.ts`, add the id to `AGENT_IDS` and `AGENT_LABELS` in `shared/types.ts`, `tests/helpers.ts` (the explicit list of fake agents), `tests/acp.test.ts`, the UI mock and e2e, README and SPEC F10.1. `agents/fake.ts` is agent-id agnostic. If it supports resuming, the generic adapter handles either advertised `loadSession` or `sessionCapabilities.resume`.
 
 **Add an agent that does not speak ACP.** A new adapter implementing `AgentAdapter` (see `codex.ts` for a process that prints JSON lines, `claude.ts` for an SDK). Use `resolveCommand` and `spawnProgram` from `platform.ts`, never `spawn` or `/bin/sh` directly, or it will not work on Windows.
 

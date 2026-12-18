@@ -1,18 +1,19 @@
 // Shared domain types. Imported by the engine, the main process and the renderer.
 // This file must stay free of Node and Electron imports.
 
-export type AgentId = 'claude' | 'codex' | 'copilot' | 'gemini' | 'opencode'
-export const AGENT_IDS: AgentId[] = ['claude', 'codex', 'copilot', 'gemini', 'opencode']
+export type AgentId = 'claude' | 'codex' | 'copilot' | 'gemini' | 'opencode' | 'dsh'
+export const AGENT_IDS: AgentId[] = ['claude', 'codex', 'copilot', 'gemini', 'opencode', 'dsh']
 export const AGENT_LABELS: Record<AgentId, string> = {
   claude: 'Claude Code',
   codex: 'Codex',
   copilot: 'Copilot CLI',
   gemini: 'Gemini CLI',
-  opencode: 'OpenCode'
+  opencode: 'OpenCode',
+  dsh: 'DeepSeek Harness'
 }
 
 /** Agents that choose their model themselves: the model of a step or workflow is not passed to them. */
-const OWN_MODEL: AgentId[] = ['opencode']
+const OWN_MODEL: AgentId[] = ['opencode', 'dsh']
 export const agentUsesModel = (agent: AgentId): boolean => !OWN_MODEL.includes(agent)
 
 export type GateMode = 'review' | 'auto' | 'auto_unless_blocked'

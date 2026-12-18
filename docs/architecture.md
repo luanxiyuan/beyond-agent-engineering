@@ -5,7 +5,7 @@ Input: [requirement-desc.md](requirement-desc.md). Decisions and their reasons: 
 
 ## 1. What we are building
 
-A locally installed desktop client that runs a user-defined, mostly linear workflow of **agent runs** against a local repo. The client owns the sequence, the data passing, the gates and the task folders. The agents (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode) do the actual work inside each step.
+A locally installed desktop client that runs a user-defined, mostly linear workflow of **agent runs** against a local repo. The client owns the sequence, the data passing, the gates and the task folders. The agents (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode, DeepSeek Harness) do the actual work inside each step.
 
 Three ideas drive the design:
 
@@ -15,7 +15,7 @@ Three ideas drive the design:
 
 ## 2. What we verified locally
 
-On 2026-12-08, on this machine (read from each CLI's `--help`; nothing was run against a model):
+On 2026-12-08, the original CLI checks ran on this machine; DeepSeek Harness was checked on 2026-12-19 with `dsh --version` and `dsh --profile acp --help`. No model was run during these checks.
 
 | Agent | Version | Headless / structured output | Interactive control channel |
 |---|---|---|---|
@@ -24,6 +24,7 @@ On 2026-12-08, on this machine (read from each CLI's `--help`; nothing was run a
 | Copilot CLI | 1.0.71 | `-p/--prompt` | `--acp` (Agent Client Protocol server) |
 | Gemini CLI | 0.44.1 | `-p`, `--output-format stream-json`, `--resume` | `--acp` (Agent Client Protocol server) |
 | OpenCode | 1.18.27 | `opencode run` | `acp` subcommand (no model option, no `--add-dir`) |
+| DeepSeek Harness (`dsh`) | 0.3.0-rc.4 | `dsh --profile acp` (ACP stdio) | ACP permission requests and `session/resume`; no in-app questions or additional directories |
 
 Not verified, and treated as risks in section 10:
 - Whether an agent's own clarifying question (for example Claude's `AskUserQuestion`) can be intercepted and answered by the host in headless mode.
@@ -167,7 +168,7 @@ There is no LLM scoring of outputs.
 ### 6.4 Persistence and recovery
 
 - Every state change is appended to the event log (`events.jsonl`) and saved in `run.json` before it takes effect.
-- On app restart, a run that was `running` is marked `interrupted`. The user can resume it. The adapter reuses the agent's own session id where the CLI supports resume, and otherwise starts a fresh attempt with the same inputs.
+- On app restart, a run that was `running` is marked `interrupted`. The user can resume it. The adapter reuses the agent's own session id where the CLI supports resume, using ACP `session/load` or `session/resume` when advertised, and otherwise starts a fresh attempt with the same inputs.
 - One task per repo may be active at a time, unless the workflow uses worktrees (section 9). A task holds all repos of its workflow, so tasks of different workflows that share a repo also queue. Agents start in the main repo; the other repos are passed as extra directories (`additionalDirectories` for Claude, writable roots for Codex, `--add-dir` for Copilot, `--include-directories` for Gemini) and listed in the prompt. Changed files are snapshotted per repo.
 
 ### 6.5 Questions about an output
@@ -204,6 +205,7 @@ A skill may also be a folder anywhere on the computer (`/abs/path` or `~/path`; 
 | Claude Code | Claude Agent SDK, or `-p` with `stream-json` in and out | The daily-driver case. Built first. Question and permission interception is the main spike (S1). |
 | Codex | `codex app-server` (JSON-RPC) if it supports approvals and questions, otherwise `codex exec --json` | Experimental protocol, so it is isolated behind the adapter. |
 | Copilot CLI, Gemini CLI, OpenCode | Generic ACP adapter (`--acp`, or `opencode acp`) | One adapter covers all three. Any future ACP agent comes for free. OpenCode runs with its own configuration (no `--pure`) and its own default model; other repos are named in the prompt, and a request to leave the folder goes through the normal permission handling. |
+| DeepSeek Harness (`dsh`) | Generic ACP adapter (`dsh --profile acp`) | Uses the model configured by the DSH ACP profile. DSH advertises `session/resume`, which the adapter uses for interrupted runs. Its ACP surface has no elicitation or additional directories; questions are unsupported and extra repos are named in the prompt. |
 
 If an agent cannot surface a question to the host, the node is flagged "questions unsupported" in the UI. The adapter then tells the agent to proceed on stated assumptions and list them in its output, so nothing silently hangs.
 
@@ -326,11 +328,12 @@ The MVP is built and runs. Code: `app/`. How to run it: `app/README.md`.
 ### Not verified on this machine
 
 - **Copilot CLI and Gemini CLI against the real services.** Neither is signed in here. The real CLIs answered `initialize` and `session/new` correctly and returned an authentication error, which the app shows as "not signed in". The rest of the ACP path is covered by the mock agent only.
+- **DeepSeek Harness against a real model.** Its installed CLI version and ACP help were checked, but no real ACP session or model request was run. DSH session resumption is covered by the mock ACP test.
 - A signed or notarised installer, and a Linux build.
 - **A run on a real Windows PC.** The Windows rules (finding `.cmd` shims, quoting for `cmd.exe`, the Git Bash for checks, killing a process tree, paths) are unit-tested with the platform passed in, and the Windows installer was built from macOS, but nothing was started on Windows.
 
 ### Known gaps against the SPEC
 
 - **F12.2:** an installed agent that is not signed in is detected at run time (the step fails with a clear "not signed in" message and a fix), not at startup.
-- **F5.1 for Codex, Copilot and Gemini:** these cannot surface clarifying questions yet (section 15, S1). They proceed on stated assumptions (F5.4), and the UI says so.
+- **F5.1 for Codex, Copilot, Gemini, OpenCode and DeepSeek Harness:** these cannot surface clarifying questions yet. They proceed on stated assumptions (F5.4), and the UI says so.
 - **F5.5 desktop notifications** are implemented but not covered by an automated test.
